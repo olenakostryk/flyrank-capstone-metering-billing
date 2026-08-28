@@ -1,6 +1,7 @@
 from datetime import datetime
+
 from sqlalchemy import DateTime, ForeignKey, String
-from sqlalchemy.orm import mapped_column, Mapped
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
@@ -9,15 +10,13 @@ class Subscription(Base):
     __tablename__ = "subscriptions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    
-    #one2one relation with tenant table
+
     tenant_id: Mapped[int] = mapped_column(
         ForeignKey("tenants.id"),
         nullable=False,
         unique=True,
     )
 
-    #one2many relation with plan table
     plan_id: Mapped[int] = mapped_column(
         ForeignKey("plans.id"),
         nullable=False,
@@ -39,24 +38,36 @@ class Subscription(Base):
     )
 
     current_period_start: Mapped[datetime | None] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=True,
     )
 
     current_period_end: Mapped[datetime | None] = mapped_column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
+        DateTime(timezone=True),
+        default=lambda: datetime.now(),
         nullable=False,
     )
 
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
+        DateTime(timezone=True),
+        default=lambda: datetime.now(),
+        onupdate=lambda: datetime.now(),
         nullable=False,
+    )
+
+    # Connect this subscription to its tenant.
+    tenant = relationship(
+        "Tenant",
+        back_populates="subscription",
+    )
+
+    # Connect this subscription to its plan.
+    plan = relationship(
+        "Plan",
+        back_populates="subscriptions",
     )

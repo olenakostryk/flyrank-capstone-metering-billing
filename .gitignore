@@ -28,4 +28,4 @@ postgres_data/
 
 # Logs
 *.log
-
+billing_audit.log

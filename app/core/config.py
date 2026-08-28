@@ -1,14 +1,20 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-#This reads the values from .env instead of hardcoding credentials.
+
 class Settings(BaseSettings):
     postgres_db: str
     postgres_user: str
     postgres_password: str
     database_url: str
 
-    class Config:
-        env_file = ".env"
+    stripe_secret_key: str
+    stripe_webhook_secret: str
+    stripe_pro_price_id: str
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+    )
 
 
 settings = Settings()
