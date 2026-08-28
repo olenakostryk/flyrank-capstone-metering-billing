@@ -1,11 +1,13 @@
 # FlyRank Usage Metering & Billing Engine
 
-A small FastAPI + PostgreSQL service that demonstrates usage metering,
-monthly quota enforcement, AI token cost calculation, Stripe test-mode
-subscriptions, webhook synchronization, and idempotency.
+A small FastAPI + PostgreSQL service demonstrating usage metering,
+monthly quota enforcement, AI-token cost calculation, Stripe test-mode
+subscriptions, webhook synchronization, idempotency, and a background
+billing-audit task.
 
 ## Architecture
 
+```text
 Client
   |
   +--> POST /generate
@@ -16,6 +18,7 @@ Client
   |              +--> quota check
   |              +--> usage event
   |              +--> cost calculation
+  |              +--> background audit task
   |
   +--> GET /usage
   |
@@ -25,26 +28,8 @@ Client
                   |
                   +--> signed webhook
                           |
-                          +--> /webhooks/stripe
+                          +--> POST /webhooks/stripe
                                   |
-                                  +--> signature verification
-                                  +--> duplicate-event protection
-                                  +--> subscription synchronization
-
-PostgreSQL stores tenants, plans, subscriptions,
-usage events, and processed Stripe webhook events.
-
-## Requirements
-
-- Python 3.12+
-- Docker
-- Docker Compose
-- Stripe CLI
-
-## Setup
-
-Create the virtual environment:
-
-```bash
-python -m venv venv
-source venv/bin/activate
+                                  +--> verify signature
+                                  +--> deduplicate event
+                                  +--> synchronize subscription
